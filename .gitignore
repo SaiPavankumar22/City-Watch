@@ -1,0 +1,69 @@
+# ===============================
+# 🔐 Environment Variables
+# ===============================
+.env
+.env.*
+*.env
+
+# ===============================
+# 🐍 Python
+# ===============================
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+# Virtual Environments
+venv/
+env/
+ENV/
+
+# Python build files
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# SQLite
+*.sqlite3
+
+# ===============================
+# 🟢 Node / Frontend
+# ===============================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Frontend build folders
+dist/
+build/
+.next/
+out/
+
+# ===============================
+# 🖥️ IDE / Editor
+# ===============================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ===============================
+# 🧾 OS Files
+# ===============================
+.DS_Store
+Thumbs.db
+
+# ===============================
+# 📦 Logs
+# ===============================
+*.log
+
+# ===============================
+# 🗂️ Misc
+# ===============================
+coverage/
+*.coverage
+htmlcov/

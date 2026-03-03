@@ -1,0 +1,189 @@
+# Kubernetes deployment files for City Watch
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: city-watch-backend
+  labels:
+    app: city-watch-backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: city-watch-backend
+  template:
+    metadata:
+      labels:
+        app: city-watch-backend
+    spec:
+      containers:
+      - name: backend
+        image: city-watch-backend:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8000
+        env:
+        - name: MONGODB_URI
+          valueFrom:
+            secretKeyRef:
+              name: city-watch-secrets
+              key: mongodb-uri
+        - name: GEMINI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: city-watch-secrets
+              key: gemini-api-key
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: city-watch-secrets
+              key: secret-key
+        - name: ENVIRONMENT
+          value: "production"
+        - name: DEBUG
+          value: "false"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: city-watch-backend-service
+spec:
+  selector:
+    app: city-watch-backend
+  ports:
+  - protocol: TCP
+    port: 8000
+    targetPort: 8000
+  type: LoadBalancer
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: city-watch-frontend
+  labels:
+    app: city-watch-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: city-watch-frontend
+  template:
+    metadata:
+      labels:
+        app: city-watch-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: city-watch-frontend:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 80
+        env:
+        - name: VITE_API_BASE_URL
+          value: "https://api.yourdomain.com"
+        - name: VITE_GOOGLE_MAPS_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: city-watch-secrets
+              key: google-maps-api-key
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "50m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: city-watch-frontend-service
+spec:
+  selector:
+    app: city-watch-frontend
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+  type: LoadBalancer
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: city-watch-config
+data:
+  api-host: "0.0.0.0"
+  api-port: "8000"
+  db-name: "city_watch"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: city-watch-secrets
+type: Opaque
+stringData:
+  mongodb-uri: "mongodb+srv://user:password@cluster.mongodb.net/city_watch"
+  gemini-api-key: "your-api-key"
+  google-maps-api-key: "your-maps-key"
+  secret-key: "your-secret-key"
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: city-watch-network-policy
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - podSelector: {}
+  egress:
+  - to:
+    - podSelector: {}
+  - to:
+    - namespaceSelector: {}
+    ports:
+    - protocol: TCP
+      port: 53
+    - protocol: UDP
+      port: 53
