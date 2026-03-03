@@ -1,0 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  @apply m-0 p-0 box-border;
+}
+
+html, body, #root {
+  @apply w-full h-full;
+}
+
+body {
+  @apply bg-primary text-slate-50 font-sans antialiased;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  @apply w-2 h-2;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-secondary;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-accent rounded-full hover:bg-blue-600;
+}
+
+/* Custom classes */
+.glass-effect {
+  @apply bg-black/20 backdrop-blur-md;
+}
+
+.card {
+  @apply bg-secondary rounded-lg p-6 border border-slate-700;
+}
+
+.btn-primary {
+  @apply px-4 py-2 bg-accent text-white rounded-lg font-medium hover:bg-blue-600 transition;
+}
+
+.btn-secondary {
+  @apply px-4 py-2 bg-slate-700 text-white rounded-lg font-medium hover:bg-slate-600 transition;
+}
+
+.btn-danger {
+  @apply px-4 py-2 bg-danger text-white rounded-lg font-medium hover:bg-red-600 transition;
+}
+
+.input-field {
+  @apply w-full px-4 py-2 bg-slate-700 text-white rounded-lg border border-slate-600 focus:border-accent focus:outline-none transition;
+}
+
+.badge-critical {
+  @apply px-3 py-1 bg-red-600/20 text-red-400 rounded-full text-sm font-medium;
+}
+
+.badge-high {
+  @apply px-3 py-1 bg-orange-600/20 text-orange-400 rounded-full text-sm font-medium;
+}
+
+.badge-medium {
+  @apply px-3 py-1 bg-yellow-600/20 text-yellow-400 rounded-full text-sm font-medium;
+}
+
+.badge-low {
+  @apply px-3 py-1 bg-green-600/20 text-green-400 rounded-full text-sm font-medium;
+}
